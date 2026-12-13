@@ -18,3 +18,9 @@ build-all:
         [ -f "$d/Containerfile" ] || continue
         just build "${d%/}"
     done
+
+# Build three versions of a composefs example, make a qcow2 with image-builder,
+# boot it, switch and upgrade (needs KVM; see tests/composefs_e2e.py).
+# Only `sealed` (the sealing example) is supported.
+e2e variant:
+    tests/composefs_e2e.py {{variant}}
