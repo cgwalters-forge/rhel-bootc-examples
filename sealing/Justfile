@@ -11,6 +11,10 @@
 # Local image name
 host_image := "localhost/sealed-host:latest"
 
+# Extra packages to install into the sealed rootfs (space-separated),
+# e.g. `just extra_packages="strace tmux" build`
+extra_packages := ""
+
 # Key material directory (for local dev; CI uses secrets)
 keys_dir := justfile_directory() + "/target/keys"
 
@@ -47,6 +51,7 @@ build:
         --cap-add=all --security-opt=label=type:container_runtime_t --device /dev/fuse \
         --secret id=secureboot_key,src="${KEY}" \
         --secret id=secureboot_cert,src="${CERT}" \
+        --build-arg extra_packages="{{extra_packages}}" \
         -t "{{host_image}}" .
     echo "Host image built: {{host_image}}"
 

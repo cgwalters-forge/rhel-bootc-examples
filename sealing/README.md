@@ -121,6 +121,31 @@ image on AWS EC2 with UEFI Secure Boot.  The short version:
 just aws-test
 ```
 
+## End-to-end install, switch and upgrade test
+
+From the repository root:
+
+```sh
+just e2e sealed
+```
+
+This builds three versions of the image (the second and third add
+packages). It then makes a qcow2 disk image of the first with a released
+[image-builder](https://github.com/osbuild/image-builder) (v87.0.0 or later)
+and boots it under QEMU/KVM with Secure Boot and the keys in `target/keys/`
+enrolled. Then it runs `bootc switch` to the second version through a local
+registry and `bootc upgrade` to the third. After each boot it checks that
+the expected image is booted from a composefs root with `verity=require`.
+The `bootc` used is the one in the base image.
+
+On top of the build prerequisites it needs bcvk (image-builder runs as root
+in a bcvk ephemeral VM), QEMU with access to `/dev/kvm`, edk2 OVMF firmware
+with Secure Boot support and `virt-fw-vars`. Logs and disk images go to
+`target/e2e-sealed/`. Like `just keygen`, it writes `keys/db.crt` if there
+is no db key yet. See
+[tests/composefs_e2e.py](../tests/composefs_e2e.py) for the environment
+variables it takes, such as `IB_IMAGE` to choose another image-builder.
+
 ## Key management
 
 Only one secret: the Secure Boot db private key (`db.key`). Everything
